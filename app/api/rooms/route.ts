@@ -4,7 +4,7 @@ import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
-const VALID_MODES = new Set(['name', 'wishlist', 'hints']);
+const VALID_MODES = new Set(['name', 'wishlist']);
 
 export async function POST(request: Request) {
   const ip = getClientIp(request.headers);

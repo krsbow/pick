@@ -39,7 +39,7 @@ export const MODE_LABELS: Record<Mode, { title: string; blurb: string; field?: s
     title: 'Name + Wishlist',
     blurb: 'Everyone jots down a few things they’d love.',
     field: 'My wishlist',
-    placeholder: 'cozy socks, a good book, matcha…',
+    placeholder: 'dubai chewy cookie, something pink, hoodie',
   },
   hints: {
     title: 'Name + Hints / Clues',

@@ -12,7 +12,7 @@ import { sfx } from '@/lib/sound';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { MODE_LABELS, type Mode } from '@/lib/types';
 
-const MODES: Mode[] = ['name', 'wishlist', 'hints'];
+const MODES: Mode[] = ['name', 'wishlist'];
 
 export default function CreateRoomPage() {
   const router = useRouter();
@@ -88,7 +88,7 @@ export default function CreateRoomPage() {
           {/* Exchange Mode */}
           <div>
             <span className="text-sm font-extrabold uppercase tracking-wider text-pine">Exchange Mode</span>
-            <div className="mt-2 grid gap-3 sm:grid-cols-3">
+            <div className="mt-2 grid gap-3 sm:grid-cols-2">
               {MODES.map((m) => {
                 const info = MODE_LABELS[m];
                 const selected = mode === m;
