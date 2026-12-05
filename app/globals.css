@@ -1,0 +1,239 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --cream: #fdf8f2;
+  --pine: #2c5e3b;
+  --berry: #d64550;
+  --ginger: #e6ccb2;
+  --butter: #f2c94c;
+  --cocoa: #4a3728;
+}
+
+html,
+body {
+  background-color: var(--cream);
+  color: var(--cocoa);
+}
+
+body {
+  min-height: 100dvh;
+  background-image: radial-gradient(rgba(214, 69, 80, 0.07) 1.2px, transparent 1.2px),
+    radial-gradient(rgba(44, 94, 59, 0.07) 1.2px, transparent 1.2px);
+  background-size: 26px 26px;
+  background-position: 0 0, 13px 13px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-full px-6 py-3 font-extrabold tracking-wide transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+  .btn:not(:disabled):active {
+    transform: translateY(3px);
+  }
+  .btn-berry {
+    @apply btn bg-berry text-white;
+    box-shadow: 0 5px 0 #a8323c, 0 10px 18px -6px rgba(168, 50, 60, 0.5);
+  }
+  .btn-berry:not(:disabled):active {
+    box-shadow: 0 1px 0 #a8323c;
+  }
+  .btn-pine {
+    @apply btn bg-pine text-cream;
+    box-shadow: 0 5px 0 #1f4529, 0 10px 18px -6px rgba(31, 69, 41, 0.5);
+  }
+  .btn-pine:not(:disabled):active {
+    box-shadow: 0 1px 0 #1f4529;
+  }
+  .btn-butter {
+    @apply btn bg-butter text-cocoa;
+    box-shadow: 0 5px 0 #c9a227, 0 10px 18px -6px rgba(201, 162, 39, 0.5);
+  }
+  .btn-butter:not(:disabled):active {
+    box-shadow: 0 1px 0 #c9a227;
+  }
+  .btn-ghost {
+    @apply btn border-2 border-dashed border-pine/40 bg-white/60 px-4 py-2 text-sm text-pine;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold;
+  }
+
+  .card {
+    @apply relative rounded-3xl bg-white/80 p-5;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03), 0 14px 30px -14px rgba(90, 60, 30, 0.35);
+  }
+
+  .dotted {
+    border: 2px dashed rgba(44, 94, 59, 0.3);
+  }
+
+  .field {
+    @apply w-full rounded-2xl border-2 border-ginger bg-cream/70 px-4 py-3 font-semibold text-cocoa outline-none transition placeholder:text-cocoa/35 focus:border-pine focus:bg-white;
+  }
+}
+
+/* ---------- Paper ---------- */
+.paper-lined {
+  background-color: #fffdf9;
+  background-image: linear-gradient(
+      90deg,
+      transparent 40px,
+      rgba(214, 69, 80, 0.35) 40px,
+      rgba(214, 69, 80, 0.35) 42px,
+      transparent 42px
+    ),
+    repeating-linear-gradient(180deg, transparent 0 35px, rgba(44, 94, 59, 0.16) 35px 36px);
+  background-position: 0 6px;
+}
+
+.paper-back {
+  background-color: #f6ecdf;
+  background-image: radial-gradient(rgba(201, 162, 126, 0.25) 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+
+.paper-shadow {
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05), 0 18px 30px -12px rgba(90, 60, 30, 0.35);
+}
+
+.hand-input {
+  @apply w-full bg-transparent font-hand text-cocoa outline-none placeholder:text-cocoa/30;
+  line-height: 36px;
+}
+
+/* ---------- Washi tape ---------- */
+.washi {
+  position: absolute;
+  width: 92px;
+  height: 26px;
+  opacity: 0.88;
+  z-index: 5;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  clip-path: polygon(2% 8%, 8% 0, 16% 6%, 24% 0, 32% 6%, 40% 0, 48% 6%, 56% 0, 64% 6%, 72% 0, 80% 6%, 88% 0, 96% 6%, 100% 2%, 98% 92%, 92% 100%, 84% 94%, 76% 100%, 68% 94%, 60% 100%, 52% 94%, 44% 100%, 36% 94%, 28% 100%, 20% 94%, 12% 100%, 4% 94%, 0 98%);
+}
+.washi-berry {
+  background: repeating-linear-gradient(45deg, rgba(214, 69, 80, 0.6) 0 7px, rgba(255, 255, 255, 0.6) 7px 14px);
+}
+.washi-pine {
+  background-color: rgba(44, 94, 59, 0.55);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.75) 2px, transparent 2.5px);
+  background-size: 10px 10px;
+}
+.washi-butter {
+  background: repeating-linear-gradient(90deg, rgba(242, 201, 76, 0.75) 0 10px, rgba(255, 243, 204, 0.8) 10px 20px);
+}
+.washi-ginger {
+  background-color: rgba(230, 204, 178, 0.85);
+  background-image: radial-gradient(rgba(214, 69, 80, 0.5) 1.5px, transparent 2px);
+  background-size: 9px 9px;
+}
+
+/* ---------- Folded slips in the bowl ---------- */
+.slip {
+  position: relative;
+  border-radius: 3px;
+  background-color: var(--slip-color, #fffdf8);
+  background-image: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.6) 0%,
+    transparent 40%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05), 0 3px 5px rgba(80, 50, 20, 0.22);
+}
+.slip::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 50%;
+  border-left: 1px solid rgba(120, 90, 60, 0.18);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.07), transparent 70%);
+  border-radius: 0 3px 3px 0;
+}
+.slip::before {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 58%;
+  top: 38%;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(74, 55, 40, 0.15);
+  box-shadow: 0 5px 0 rgba(74, 55, 40, 0.1);
+}
+
+/* ---------- Snow & sparkles ---------- */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(var(--drift, 20px), 108vh, 0) rotate(300deg);
+  }
+}
+.snowflake {
+  position: fixed;
+  top: 0;
+  pointer-events: none;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) scale(0.4);
+    opacity: 0;
+  }
+  12% {
+    transform: translateY(-8vh) scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--sway, 0px), -65vh) scale(1) rotate(var(--rot, 0deg));
+    opacity: 0;
+  }
+}
+.float-emoji {
+  position: fixed;
+  bottom: 70px;
+  font-size: 2.2rem;
+  pointer-events: none;
+  animation: floatUp 2.6s ease-out forwards;
+  z-index: 60;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+.twinkle {
+  animation: twinkle 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake,
+  .twinkle {
+    animation: none;
+    display: none;
+  }
+}

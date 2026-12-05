@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="bowl-back" cx="50%" cy="60%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.4" />
+      <stop offset="78%" stop-color="#d6e8ea" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#b4d2d7" stop-opacity="0.85" />
+    </radialGradient>
+    <linearGradient id="bowl-front" x1="0" x2="1" y1="0" y2="0.3">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.08" />
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#b4d2d7" stop-opacity="0.35" />
+    </linearGradient>
+  </defs>
+
+  <!-- Warm cream rounded badge -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#FDF8F2" />
+
+  <!-- Wooden coaster -->
+  <ellipse cx="32" cy="54.5" rx="19" ry="3.2" fill="#C9A27E" />
+  <ellipse cx="32" cy="53.5" rx="19" ry="2.8" fill="#E6CCB2" />
+
+  <!-- Back of glass bowl -->
+  <path
+    d="M19,16 C8,22 5,34 9,43 C13,51 22,53.5 32,53.5 C42,53.5 51,51 55,43 C59,34 56,22 45,16 Z"
+    fill="url(#bowl-back)"
+  />
+  <ellipse cx="32" cy="15.8" rx="13" ry="2.8" fill="#eaf4f5" stroke="#8cb3ba" stroke-width="1.6" />
+
+  <!-- Folded paper slips piled inside -->
+  <g stroke="#b89d82" stroke-width="0.9">
+    <!-- back row slips -->
+    <g transform="translate(21 37) rotate(-18)">
+      <rect x="-6" y="-4" width="12" height="8" rx="1.4" fill="#FFF3CC" />
+      <line x1="0" y1="-4" x2="0" y2="4" stroke-opacity="0.45" />
+    </g>
+    <g transform="translate(42 36) rotate(22)">
+      <rect x="-6" y="-4" width="12" height="8" rx="1.4" fill="#E3EFE3" />
+      <line x1="0" y1="-4" x2="0" y2="4" stroke-opacity="0.45" />
+    </g>
+    <g transform="translate(32 34) rotate(7)">
+      <rect x="-6.5" y="-4.2" width="13" height="8.4" rx="1.4" fill="#FCE4E4" />
+      <line x1="0" y1="-4.2" x2="0" y2="4.2" stroke-opacity="0.45" />
+    </g>
+    <!-- front row slips -->
+    <g transform="translate(24 44) rotate(14)">
+      <rect x="-6.5" y="-4.2" width="13" height="8.4" rx="1.4" fill="#FFFDF8" />
+      <line x1="0" y1="-4.2" x2="0" y2="4.2" stroke-opacity="0.45" />
+    </g>
+    <g transform="translate(39 44.5) rotate(-14)">
+      <rect x="-6.5" y="-4.2" width="13" height="8.4" rx="1.4" fill="#FFF3CC" />
+      <line x1="0" y1="-4.2" x2="0" y2="4.2" stroke-opacity="0.45" />
+    </g>
+    <g transform="translate(31.5 46.5) rotate(-4)">
+      <rect x="-6.5" y="-4" width="13" height="8" rx="1.4" fill="#FFFDF8" />
+      <line x1="0" y1="-4" x2="0" y2="4" stroke-opacity="0.45" />
+    </g>
+    <!-- one slip fluttering down into the opening -->
+    <g transform="translate(33 24) rotate(-16)">
+      <rect x="-5.5" y="-3.6" width="11" height="7.2" rx="1.3" fill="#FFFDF8" />
+      <line x1="0" y1="-3.6" x2="0" y2="3.6" stroke-opacity="0.45" />
+    </g>
+  </g>
+
+  <!-- Front of glass bowl + shine highlights -->
+  <path
+    d="M19,16 C8,22 5,34 9,43 C13,51 22,53.5 32,53.5 C42,53.5 51,51 55,43 C59,34 56,22 45,16 Z"
+    fill="url(#bowl-front)"
+    stroke="#7ea9b1"
+    stroke-width="2"
+  />
+  <path d="M13.5,24 C10,31 10.2,39 14,45" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.75" />
+  <path d="M19,16 A13,2.8 0 0 0 45,16" stroke="#7ea9b1" stroke-width="2.2" fill="none" />
+
+  <!-- Tiny signature berry-red bow -->
+  <g transform="translate(46 46) rotate(12)">
+    <path d="M0,0 C-5,-4 -7,1.5 -2,1.5 Z" fill="#D64550" />
+    <path d="M0,0 C5,-4 7,1.5 2,1.5 Z" fill="#D64550" />
+    <circle r="1.5" fill="#A8323C" />
+  </g>
+</svg>
