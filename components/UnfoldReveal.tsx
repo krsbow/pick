@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { sfx } from '@/lib/sound';
-import { MODE_LABELS, formatEventDate, type Mode, type Recipient } from '@/lib/types';
+import { MODE_LABELS, type Mode, type Recipient } from '@/lib/types';
 import StoryCard from './StoryCard';
 
 const CONFETTI_COLORS = ['#D64550', '#2C5E3B', '#F2C94C', '#E6CCB2', '#FDF8F2'];
@@ -20,8 +20,6 @@ interface Props {
   groupName: string;
   recipient: Recipient;
   mode: Mode;
-  budget: string | null;
-  eventDate: string | null;
   /** Called after the card was saved — parent disconnects from Realtime. */
   onSaved: () => void;
   /** Called when the user is done (closes the modal). */
@@ -43,7 +41,7 @@ function TopContent({ groupName }: { groupName: string }) {
 }
 
 export default function UnfoldReveal(props: Props) {
-  const { open, groupName, recipient, mode, budget, eventDate, onSaved, onFinish } = props;
+  const { open, groupName, recipient, mode, onSaved, onFinish } = props;
   const [stage, setStage] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -51,7 +49,6 @@ export default function UnfoldReveal(props: Props) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const field = MODE_LABELS[mode].field;
-  const formattedDate = formatEventDate(eventDate);
 
   useEffect(() => {
     if (open) {
@@ -303,13 +300,7 @@ export default function UnfoldReveal(props: Props) {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap gap-1.5">
-                        {budget && <span className="pill bg-butter-light px-2.5 py-0.5 text-[11px]">{budget}</span>}
-                        {formattedDate && (
-                          <span className="pill bg-pine-light px-2.5 py-0.5 text-[11px] text-pine">{formattedDate}</span>
-                        )}
-                      </div>
+                    <div className="flex items-center justify-end">
                       <span className="font-hand text-lg text-cocoa/65">shh…</span>
                     </div>
                   </div>
@@ -357,8 +348,6 @@ export default function UnfoldReveal(props: Props) {
               groupName={groupName}
               recipient={recipient}
               mode={mode}
-              budget={budget}
-              eventDate={eventDate}
             />
           </div>
         </motion.div>

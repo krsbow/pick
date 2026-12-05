@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Supabase is not configured on the server.' }, { status: 500 });
   }
 
-  let body: { name?: unknown; budget?: unknown; eventDate?: unknown; mode?: unknown };
+  let body: { name?: unknown; mode?: unknown };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -31,8 +31,6 @@ export async function POST(request: Request) {
   }
 
   const name = typeof body.name === 'string' ? body.name.trim() : '';
-  const budget = typeof body.budget === 'string' ? body.budget.trim().slice(0, 40) : '';
-  const eventDate = typeof body.eventDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.eventDate) ? body.eventDate : null;
   const mode = typeof body.mode === 'string' && VALID_MODES.has(body.mode) ? body.mode : 'name';
 
   if (!name) {
@@ -48,8 +46,8 @@ export async function POST(request: Request) {
 
   const { data, error } = await supabase.rpc('create_room', {
     p_name: name,
-    p_budget: budget || null,
-    p_event_date: eventDate,
+    p_budget: null,
+    p_event_date: null,
     p_mode: mode,
   });
 

@@ -22,7 +22,7 @@ import { api } from '@/lib/api';
 import { clearParticipant, loadSession, saveSession, type RoomSession } from '@/lib/session';
 import { sfx } from '@/lib/sound';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
-import { formatEventDate, MODE_LABELS, type JoinResult, type Participant, type RoomState } from '@/lib/types';
+import { MODE_LABELS, type JoinResult, type Participant, type RoomState } from '@/lib/types';
 
 type ShakePhase = 'idle' | 'closing' | 'shaking' | 'opening';
 
@@ -539,7 +539,6 @@ export default function RoomClient({ roomId }: { roomId: string }) {
     );
   }
 
-  const formattedDate = formatEventDate(room.event_date);
   const modeInfo = MODE_LABELS[room.mode];
   const slipWord = participants.length === 1 ? 'slip' : 'slips';
 
@@ -556,8 +555,6 @@ export default function RoomClient({ roomId }: { roomId: string }) {
             <h1 className="font-display text-lg font-bold leading-tight text-pine sm:text-xl">{room.name}</h1>
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs font-bold text-cocoa/65">
               <span>{modeInfo.title}</span>
-              {room.budget && <span>· {room.budget}</span>}
-              {formattedDate && <span>· {formattedDate}</span>}
             </div>
           </div>
         </div>
@@ -879,8 +876,6 @@ export default function RoomClient({ roomId }: { roomId: string }) {
           groupName={room.name}
           recipient={session.recipient}
           mode={room.mode}
-          budget={room.budget}
-          eventDate={room.event_date}
           onSaved={handleCardSaved}
           onFinish={handleFinishReveal}
         />

@@ -17,8 +17,6 @@ const MODES: Mode[] = ['name', 'wishlist', 'hints'];
 export default function CreateRoomPage() {
   const router = useRouter();
   const [name, setName] = useState('');
-  const [budget, setBudget] = useState('');
-  const [eventDate, setEventDate] = useState('');
   const [mode, setMode] = useState<Mode>('wishlist');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,8 +33,6 @@ export default function CreateRoomPage() {
     try {
       const { room_id, organizer_token } = await api.createRoom({
         name: trimmed,
-        budget: budget.trim(),
-        eventDate,
         mode,
       });
       saveSession(room_id, { organizerToken: organizer_token });
@@ -88,34 +84,6 @@ export default function CreateRoomPage() {
               className="field mt-1.5 text-lg"
             />
           </label>
-
-          {/* Optional Budget & Event Date */}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className="text-sm font-extrabold uppercase tracking-wider text-pine">
-                Budget <span className="font-semibold normal-case text-cocoa/45">(optional)</span>
-              </span>
-              <input
-                maxLength={40}
-                value={budget}
-                onChange={(e) => setBudget(e.target.value)}
-                placeholder="e.g. ₱500 / $25 max"
-                className="field mt-1.5"
-              />
-            </label>
-
-            <label className="block">
-              <span className="text-sm font-extrabold uppercase tracking-wider text-pine">
-                Gift Exchange Date <span className="font-semibold normal-case text-cocoa/45">(optional)</span>
-              </span>
-              <input
-                type="date"
-                value={eventDate}
-                onChange={(e) => setEventDate(e.target.value)}
-                className="field mt-1.5"
-              />
-            </label>
-          </div>
 
           {/* Exchange Mode */}
           <div>

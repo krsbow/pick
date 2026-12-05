@@ -4,8 +4,6 @@ export type RoomStatus = 'lobby' | 'drawing' | 'done';
 export interface Room {
   id: string;
   name: string;
-  budget: string | null;
-  event_date: string | null;
   mode: Mode;
   status: RoomStatus;
   turn_order: string[];
@@ -50,10 +48,3 @@ export const MODE_LABELS: Record<Mode, { title: string; blurb: string; field?: s
     placeholder: 'I’m always cold, I collect mugs…',
   },
 };
-
-export function formatEventDate(date: string | null): string | null {
-  if (!date) return null;
-  const d = new Date(`${date}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return date;
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-}

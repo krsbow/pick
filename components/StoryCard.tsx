@@ -1,19 +1,16 @@
 'use client';
 
 import { forwardRef } from 'react';
-import { MODE_LABELS, formatEventDate, type Mode, type Recipient } from '@/lib/types';
+import { MODE_LABELS, type Mode, type Recipient } from '@/lib/types';
 
 interface Props {
   groupName: string;
   recipient: Recipient;
   mode: Mode;
-  budget: string | null;
-  eventDate: string | null;
 }
 
 /** 360×640 (9:16) Instagram-Story-friendly card exported with html-to-image at 3× → 1080×1920. */
-const StoryCard = forwardRef<HTMLDivElement, Props>(function StoryCard({ groupName, recipient, mode, budget, eventDate }, ref) {
-  const date = formatEventDate(eventDate);
+const StoryCard = forwardRef<HTMLDivElement, Props>(function StoryCard({ groupName, recipient, mode }, ref) {
   const field = MODE_LABELS[mode].field;
   return (
     <div
@@ -59,10 +56,6 @@ const StoryCard = forwardRef<HTMLDivElement, Props>(function StoryCard({ groupNa
         ) : (
           <p className="font-hand text-[22px] leading-[36px] text-cocoa/70">a little surprise is on its way ♡</p>
         )}
-        <div className="mt-3 flex flex-wrap gap-2">
-          {budget && <span className="rounded-full bg-butter-light px-3 py-1 text-xs font-extrabold">{budget}</span>}
-          {date && <span className="rounded-full bg-pine-light px-3 py-1 text-xs font-extrabold text-pine">{date}</span>}
-        </div>
       </div>
 
       <div className="relative mt-auto mb-8 text-center">

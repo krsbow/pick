@@ -12,7 +12,7 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 }
 
 export const api = {
-  createRoom: async (input: { name: string; budget: string; eventDate: string; mode: Mode }) => {
+  createRoom: async (input: { name: string; mode: Mode }) => {
     let res: Response;
     try {
       res = await fetch('/api/rooms', {
