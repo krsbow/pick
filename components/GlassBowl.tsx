@@ -177,8 +177,8 @@ export default function GlassBowl({
           initial={false}
           animate={
             lid === 'closed'
-              ? { y: 0, x: 0, rotate: 0, opacity: 1 }
-              : { y: '-26%', x: '22%', rotate: 16, opacity: 0 }
+              ? { y: 0, x: 0, rotate: 0, scale: 1, opacity: 1 }
+              : { y: '-16%', x: 0, rotate: 6, scale: 0.92, opacity: 0 }
           }
           transition={{ type: 'spring', stiffness: 140, damping: 14 }}
         >

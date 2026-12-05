@@ -55,7 +55,7 @@ export default function HomeClient() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 pb-16 pt-6 sm:px-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col overflow-x-clip px-4 pb-14 pt-5 sm:px-6 sm:pb-16 sm:pt-6">
       {/* top bar */}
       <header className="flex items-center justify-between">
         <Logo size="sm" href={null} />

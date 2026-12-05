@@ -74,6 +74,7 @@ export default function RoomClient({ roomId }: { roomId: string }) {
   const shakeTimersRef = useRef<number[]>([]);
   const toastTimerRef = useRef<number | null>(null);
   const dropTimerRef = useRef<number | null>(null);
+  const removingIdsRef = useRef<Set<string>>(new Set());
   const shakingLockRef = useRef(false);
   const disconnectedBySaveRef = useRef(false);
 
@@ -330,19 +331,6 @@ export default function RoomClient({ roomId }: { roomId: string }) {
     window.setTimeout(() => setCopied(false), 2200);
   }
 
-  async function handleNativeShare() {
-    if (!room || typeof navigator.share !== 'function') return;
-    try {
-      await navigator.share({
-        title: `Join "${room.name}" on pick!`,
-        text: `Drop your slip into our "${room.name}" holiday bowl! 🎄`,
-        url: `${window.location.origin}/room/${roomId}`,
-      });
-    } catch {
-      /* user cancelled */
-    }
-  }
-
   async function handleJoin(name: string, details: string | null): Promise<JoinResult> {
     return api.joinRoom(roomId, name, details);
   }
@@ -372,11 +360,13 @@ export default function RoomClient({ roomId }: { roomId: string }) {
   }
 
   async function handleRemoveParticipant(target: Participant) {
+    if (removingIdsRef.current.has(target.id)) return;
     const token =
       target.id === session.participantId && session.participantToken
         ? session.participantToken
         : session.organizerToken;
     if (!token) return;
+    removingIdsRef.current.add(target.id);
     try {
       const next = await api.removeParticipant(roomId, target.id, token);
       setState(next);
@@ -386,8 +376,15 @@ export default function RoomClient({ roomId }: { roomId: string }) {
       }
       sfx.paper();
       void broadcast('state_update', { state: next, note: `${target.name}'s slip was taken out.` });
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Could not remove slip');
+    } catch {
+      // Silently resync if the slip was already removed (e.g. double tap or stale state)
+      if (target.id === session.participantId) {
+        setSession(clearParticipant(roomId));
+        setPeekingBowl(false);
+      }
+      void fetchAndSync();
+    } finally {
+      removingIdsRef.current.delete(target.id);
     }
   }
 
@@ -543,30 +540,30 @@ export default function RoomClient({ roomId }: { roomId: string }) {
   const slipWord = participants.length === 1 ? 'slip' : 'slips';
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 pb-16 pt-5 sm:px-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col overflow-x-clip px-4 pb-12 pt-3.5 sm:px-6 sm:pb-16 sm:pt-5">
       <FloatingReactionsOverlay items={reactions} />
 
       {/* Top navigation & room header */}
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <Logo size="sm" />
-          <div className="h-6 w-px bg-ginger" />
-          <div>
-            <h1 className="font-display text-lg font-bold leading-tight text-pine sm:text-xl">{room.name}</h1>
-            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs font-bold text-cocoa/65">
+          <div className="h-6 w-px shrink-0 bg-ginger" />
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-base font-bold leading-tight text-pine sm:text-xl">{room.name}</h1>
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-cocoa/65 sm:text-xs">
               <span>{modeInfo.title}</span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <SoundToggle />
         </div>
       </header>
 
       {/* Error banner */}
       {error && (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-berry-light px-4 py-3 text-sm font-bold text-berry-dark">
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-berry-light px-4 py-3 text-sm font-bold text-berry-dark">
           <span>{error}</span>
           <button type="button" onClick={() => void fetchAndSync()} className="underline">
             Retry
@@ -581,96 +578,91 @@ export default function RoomClient({ roomId }: { roomId: string }) {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            className="pointer-events-none fixed left-1/2 top-4 z-40 -translate-x-1/2"
+            className="pointer-events-none fixed inset-x-4 top-4 z-40 flex justify-center"
           >
-            <div className="rounded-full border-2 border-butter bg-cream px-5 py-2 text-sm font-extrabold text-cocoa shadow-lg">
+            <div className="rounded-full border-2 border-butter bg-cream px-4 py-2 text-center text-xs font-extrabold text-cocoa shadow-lg sm:px-5 sm:text-sm">
               {toast}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Organizer share card on fresh creation */}
+      {/* Organizer invite card on fresh creation */}
       {justCreated && room.status === 'lobby' && (
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="card dotted mt-5 flex flex-wrap items-center justify-between gap-3 bg-butter-light/70 px-5 py-3.5"
+          className="card dotted mt-3.5 flex flex-col items-stretch justify-between gap-2.5 bg-butter-light/70 px-4 py-3 sm:mt-4 sm:flex-row sm:items-center sm:px-5 sm:py-3.5"
         >
-          <div>
-            <p className="font-display text-base font-bold text-pine">🎉 Your bowl is ready! Invite the group:</p>
-            <p className="text-xs font-semibold text-cocoa/70">
+          <div className="text-center sm:text-left">
+            <p className="font-display text-sm font-bold text-pine sm:text-base">Your bowl is ready! Invite the group:</p>
+            <p className="mt-0.5 text-xs font-semibold text-cocoa/70">
               Paste this single link into your group chat. Don’t forget to drop your own slip too!
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={handleCopyLink} className="btn-pine px-4 py-2 text-sm">
-              {copied ? '✓ Link Copied!' : '📋 Copy Room Link'}
-            </button>
-            {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
-              <button type="button" onClick={handleNativeShare} className="btn-ghost text-xs">
-                Share ↗
-              </button>
-            )}
-          </div>
+          <button type="button" onClick={handleCopyLink} className="btn-pine w-full shrink-0 px-4 py-2 text-sm sm:w-auto">
+            {copied ? '✓ Link Copied!' : 'Copy Room Link'}
+          </button>
         </motion.div>
       )}
 
       {/* ==================== LIVE TURN / STATUS BANNER ==================== */}
-      <section className="mt-6 flex flex-col items-center">
-        {shakePhase !== 'idle' ? (
-          <motion.div
-            key="shaking-banner"
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="rounded-3xl border-2 border-butter bg-butter-light px-6 py-3 text-center shadow-md"
-          >
-            <p className="font-display text-xl font-black text-pine sm:text-2xl">
-              {shakePhase === 'closing' && 'Closing the glass lid…'}
-              {shakePhase === 'shaking' && 'Shaking the bowl! Mixing everyone’s slips…'}
-              {shakePhase === 'opening' && 'Pop! Lid’s open — get ready to pick!'}
-            </p>
-          </motion.div>
-        ) : room.status === 'drawing' ? (
-          <motion.div
-            key={activePickerId ?? 'drawing'}
-            initial={{ scale: 0.94, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className={`flex flex-wrap items-center justify-center gap-3 rounded-3xl border-2 px-6 py-3.5 text-center shadow-md ${
-              isMyTurn
-                ? 'border-berry bg-berry text-white'
-                : 'border-butter bg-butter-light/95 text-cocoa'
-            }`}
-          >
-            <p className="font-display text-xl font-black sm:text-2xl">
-              {isMyTurn
-                ? `🎉 It’s your turn, ${me?.name}! Tap any folded slip in the bowl!`
-                : `✨ It’s ${activePicker?.name ?? 'someone'}’s turn to pick!`}
-            </p>
-            {isOrganizer && unpickedCount > 1 && (
-              <button
-                type="button"
-                onClick={handleSkipTurn}
-                disabled={skipping}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
-                  isMyTurn
-                    ? 'bg-white/20 text-white hover:bg-white/30'
-                    : 'bg-white text-pine shadow-sm hover:bg-pine hover:text-cream'
-                }`}
-                title="Move the current picker to the back of the line"
-              >
-                {skipping ? 'Skipping…' : 'Skip Turn ⏭'}
-              </button>
-            )}
-          </motion.div>
-        ) : room.status === 'done' ? (
-          <div className="rounded-3xl border-2 border-pine/30 bg-pine-light/90 px-6 py-3.5 text-center shadow-sm">
-            <p className="font-display text-xl font-black text-pine sm:text-2xl">
-              Everyone has picked!
-            </p>
-          </div>
-        ) : null}
-      </section>
+      {(shakePhase !== 'idle' || room.status === 'drawing' || room.status === 'done') && (
+        <section className="mt-4 flex flex-col items-center sm:mt-6">
+          {shakePhase !== 'idle' ? (
+            <motion.div
+              key="shaking-banner"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="w-full max-w-lg rounded-3xl border-2 border-butter bg-butter-light px-5 py-3 text-center shadow-md sm:w-auto sm:px-6"
+            >
+              <p className="font-display text-lg font-black text-pine sm:text-2xl">
+                {shakePhase === 'closing' && 'Closing the glass lid…'}
+                {shakePhase === 'shaking' && 'Shaking the bowl! Mixing everyone’s slips…'}
+                {shakePhase === 'opening' && 'Pop! Lid’s open — get ready to pick!'}
+              </p>
+            </motion.div>
+          ) : room.status === 'drawing' ? (
+            <motion.div
+              key={activePickerId ?? 'drawing'}
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className={`flex w-full max-w-xl flex-wrap items-center justify-center gap-2.5 rounded-3xl border-2 px-5 py-3 text-center shadow-md sm:w-auto sm:gap-3 sm:px-6 sm:py-3.5 ${
+                isMyTurn
+                  ? 'border-berry bg-berry text-white'
+                  : 'border-butter bg-butter-light/95 text-cocoa'
+              }`}
+            >
+              <p className="font-display text-lg font-black sm:text-2xl">
+                {isMyTurn
+                  ? `It’s your turn, ${me?.name}! Tap any folded slip in the bowl!`
+                  : `It’s ${activePicker?.name ?? 'someone'}’s turn to pick!`}
+              </p>
+              {isOrganizer && unpickedCount > 1 && (
+                <button
+                  type="button"
+                  onClick={handleSkipTurn}
+                  disabled={skipping}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                    isMyTurn
+                      ? 'bg-white/20 text-white hover:bg-white/30'
+                      : 'bg-white text-pine shadow-sm hover:bg-pine hover:text-cream'
+                  }`}
+                  title="Move the current picker to the back of the line"
+                >
+                  {skipping ? 'Skipping…' : 'Skip Turn'}
+                </button>
+              )}
+            </motion.div>
+          ) : room.status === 'done' ? (
+            <div className="rounded-3xl border-2 border-pine/30 bg-pine-light/90 px-6 py-3 text-center shadow-sm">
+              <p className="font-display text-lg font-black text-pine sm:text-2xl">
+                Everyone has picked!
+              </p>
+            </div>
+          ) : null}
+        </section>
+      )}
 
       {/* ==================== MAIN TABLE AREA ==================== */}
       {room.status === 'lobby' && shakePhase === 'idle' ? (
@@ -686,8 +678,6 @@ export default function RoomClient({ roomId }: { roomId: string }) {
                 transition={{ duration: 0.22 }}
                 className="w-full max-w-lg"
               >
-              
-
                 <PaperSlipForm
                   mode={room.mode}
                   groupName={room.name}
@@ -704,21 +694,21 @@ export default function RoomClient({ roomId }: { roomId: string }) {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.25 }}
-                className="flex w-full max-w-2xl flex-col items-center"
+                className="flex w-full max-w-md flex-col items-center sm:max-w-xl"
               >
                 <div className="flex flex-wrap items-center justify-center gap-2">
-                  <span className="pill dotted bg-white text-pine shadow-sm">
-                    ✉️ {participants.length} folded {slipWord} in the bowl
+                  <span className="pill dotted bg-white text-xs text-pine shadow-sm sm:text-sm">
+                    {participants.length} folded {slipWord} in the bowl
                   </span>
 
                   {session.participantId ? (
-                    <span className="pill bg-pine-light text-pine">
-                      💌 You’re in, {me?.name ?? session.myName}!
+                    <span className="pill bg-pine-light text-xs text-pine sm:text-sm">
+                      You’re in, {me?.name ?? session.myName}!
                       {me && (
                         <button
                           type="button"
                           onClick={() => void handleRemoveParticipant(me)}
-                          className="ml-1.5 rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-extrabold text-berry transition hover:bg-berry hover:text-white"
+                          className="ml-1.5 rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-extrabold text-berry transition hover:bg-berry hover:text-white"
                         >
                           Take back
                         </button>
@@ -728,9 +718,9 @@ export default function RoomClient({ roomId }: { roomId: string }) {
                     <button
                       type="button"
                       onClick={() => setPeekingBowl(false)}
-                      className="pill bg-berry text-white shadow-sm transition hover:scale-105"
+                      className="pill bg-berry text-xs text-white shadow-sm transition hover:scale-105 sm:text-sm"
                     >
-                      ✏️ Write &amp; drop my slip
+                      Write &amp; drop my slip
                     </button>
                   )}
                 </div>
@@ -740,33 +730,32 @@ export default function RoomClient({ roomId }: { roomId: string }) {
                     slipKeys={bowlSlipKeys}
                     lid={bowlLid}
                     shaking={bowlShaking}
-                    className="max-w-[300px] sm:max-w-[370px]"
+                    className="max-w-[265px] sm:max-w-[360px]"
                   />
                 </div>
 
                 {/* Organizer Shake Action right below the bowl */}
                 {isOrganizer && (
-                  <div className="card dotted mt-3 flex w-full max-w-md flex-col items-center gap-2.5 bg-pine-light/60 p-4 text-center">
+                  <div className="card dotted mt-2.5 flex w-full flex-col items-center gap-2 bg-pine-light/60 p-4 text-center sm:mt-3 sm:max-w-md sm:gap-2.5">
                     <p className="text-[11px] font-black uppercase tracking-[0.2em] text-pine">Organizer Controls</p>
                     <button
                       type="button"
                       onClick={handleShakeBowl}
                       disabled={participants.length < 2}
-                      className="btn-butter w-full py-3 text-base sm:w-auto sm:px-8 sm:text-lg"
+                      className="btn-butter w-full py-2.5 text-base sm:w-auto sm:px-8 sm:py-3 sm:text-lg"
                     >
                       Close Lid &amp; Shake Bowl!
                     </button>
-                    <p className="text-xs font-bold text-cocoa/70">
-                      {participants.length < 2
-                        ? `Drop at least ${2 - participants.length} more ${2 - participants.length === 1 ? 'slip' : 'slips'} before shaking.`
-                        : !session.participantId
-}
-                    </p>
+                    {participants.length < 2 && (
+                      <p className="text-xs font-bold text-cocoa/70">
+                        Drop at least {2 - participants.length} more {2 - participants.length === 1 ? 'slip' : 'slips'} before shaking.
+                      </p>
+                    )}
                   </div>
                 )}
 
-                <div className="mt-5 w-full">
-                  <p className="mb-2.5 text-center text-xs font-extrabold uppercase tracking-[0.2em] text-cocoa/50">
+                <div className="mt-4 w-full sm:mt-5">
+                  <p className="mb-2 text-center text-[11px] font-extrabold uppercase tracking-[0.2em] text-cocoa/50 sm:text-xs">
                     Around the table
                   </p>
                   <ParticipantTags
@@ -800,19 +789,20 @@ export default function RoomClient({ roomId }: { roomId: string }) {
               interactive={isMyTurn && !picking}
               glow={isMyTurn}
               onPick={handlePickSlip}
+              className="max-w-[285px] sm:max-w-[380px]"
             />
           </div>
 
           {/* Prompt or Reaction Bar */}
           {room.status === 'drawing' && shakePhase === 'idle' && (
-            <div className="mt-3 flex flex-col items-center gap-3">
+            <div className="mt-2.5 flex flex-col items-center gap-2.5 px-2 text-center sm:mt-3 sm:gap-3">
               {isMyTurn ? (
-                <p className="animate-bob font-hand text-3xl text-berry">
-                  {picking ? 'Grabbing your slip… ✨' : '↑ Go on — tap any folded slip in the bowl! ↑'}
+                <p className="animate-bob font-hand text-2xl text-berry sm:text-3xl">
+                  {picking ? 'Grabbing your slip…' : 'Tap any folded slip in the bowl!'}
                 </p>
               ) : (
                 <>
-                  <p className="font-hand text-2xl text-cocoa/75">
+                  <p className="font-hand text-xl text-cocoa/75 sm:text-2xl">
                     {me?.has_picked
                       ? 'You’ve already picked! Send cheers while friends draw:'
                       : me
