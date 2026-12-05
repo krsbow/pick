@@ -790,18 +790,9 @@ export default function RoomClient({ roomId }: { roomId: string }) {
           <div className="mb-1 flex flex-wrap items-center justify-center gap-2">
             <span className="pill dotted bg-white text-pine shadow-sm">
               {room.status === 'done'
-                ? '✨ All slips drawn!'
-                : `✉️ ${bowlSlipKeys.length} ${bowlSlipKeys.length === 1 ? 'slip' : 'slips'} left in the bowl`}
+                ? 'All slips drawn!'
+                : `${bowlSlipKeys.length} ${bowlSlipKeys.length === 1 ? 'slip' : 'slips'} left in the bowl`}
             </span>
-            {session.recipient && (
-              <button
-                type="button"
-                onClick={() => setRevealOpen(true)}
-                className="pill bg-berry text-white shadow-sm transition hover:scale-105"
-              >
-                💌 View / Save My Slip
-              </button>
-            )}
           </div>
 
           <div ref={bowlRef} className="w-full">
