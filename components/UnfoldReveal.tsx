@@ -2,6 +2,7 @@
 
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { sfx } from '@/lib/sound';
 import { MODE_LABELS, formatEventDate, type Mode, type Recipient } from '@/lib/types';
@@ -336,9 +337,14 @@ export default function UnfoldReveal(props: Props) {
                 <button type="button" onClick={saveCard} disabled={saving} className="btn-berry w-full">
                   {saving ? 'Wrapping it up…' : saved ? '✓ Saved! Save again' : 'Save Card to Photos'}
                 </button>
-                <button type="button" onClick={onFinish} className="btn-ghost">
-                  {saved ? 'All done' : 'Done for now'}
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <button type="button" onClick={onFinish} className="btn-ghost">
+                    {saved ? 'All done' : 'Done for now'}
+                  </button>
+                  <Link href="/create" className="btn-pine px-5 py-2 text-sm">
+                    Start a New Bowl
+                  </Link>
+                </div>
                 {saveError && <p className="text-center text-sm font-bold text-berry-dark">{saveError}</p>}
               </motion.div>
             )}
